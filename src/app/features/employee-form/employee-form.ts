@@ -95,6 +95,7 @@ export class EmployeeFormComponent {
   readonly submitting = signal(false);
 
   readonly form = this.fb.group({
+    number: this.fb.nonNullable.control(0, [Validators.required]),
     username: this.fb.nonNullable.control('', [trimmedRequiredValidator()]),
     firstName: this.fb.nonNullable.control('', [trimmedRequiredValidator()]),
     lastName: this.fb.nonNullable.control('', [trimmedRequiredValidator()]),
@@ -173,6 +174,7 @@ export class EmployeeFormComponent {
     }
 
     const payload: Employee = {
+      number: raw.number,
       username: raw.username.trim(),
       firstName: raw.firstName.trim(),
       lastName: raw.lastName.trim(),

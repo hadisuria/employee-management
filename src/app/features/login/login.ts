@@ -12,6 +12,7 @@ import { AuthApiService } from '../../core/api/auth-api.service';
 import { AuthStateService } from '../../core/state/auth-state.service';
 import { ThemeService } from '../../core/state/theme.service';
 import { trimmedRequiredValidator } from '../../shared/validators/date.validators';
+import { LoginDummyResponse } from '../../core/models/dummyjson.model';
 
 @Component({
   selector: 'app-login',
@@ -63,8 +64,8 @@ export class LoginComponent {
     this.submitting.set(true);
 
     this.authApi.login({ username: username.trim(), password }).subscribe({
-      next: (res) => {
-        this.authState.setSession(res.token, res.username);
+      next: (res: LoginDummyResponse) => {
+        this.authState.setSession(res.accessToken, res.username, res.refreshToken);
         this.submitting.set(false);
         void this.router.navigate(['/employees']);
       },

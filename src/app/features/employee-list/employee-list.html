@@ -118,6 +118,11 @@
               <td mat-cell *matCellDef="let emp" class="cell-username">{{ emp.username }}</td>
             </ng-container>
 
+            <ng-container matColumnDef="number">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>number</th>
+              <td mat-cell *matCellDef="let emp" class="cell-number">{{ emp.number }}</td>
+            </ng-container>
+
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>Name</th>
               <td mat-cell *matCellDef="let emp" class="cell-name">
@@ -228,6 +233,7 @@
             </div>
 
             <div class="card-meta">
+              <div>{{ emp.number }}</div>
               <div>{{ emp.email }}</div>
               <div>{{ emp.group }}</div>
               <div class="card-salary">

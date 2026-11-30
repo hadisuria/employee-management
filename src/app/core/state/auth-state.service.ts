@@ -2,6 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 
 interface StoredSession {
   token: string;
+  refreshToken: string;
   username: string;
 }
 
@@ -12,13 +13,20 @@ export class AuthStateService {
   private readonly session = signal<StoredSession | null>(this.readSession());
 
   readonly token = computed(() => this.session()?.token ?? null);
+  readonly refreshToken = computed(() => this.session()?.refreshToken || null);
   readonly username = computed(() => this.session()?.username ?? '');
   readonly isAuthenticated = computed(() => Boolean(this.session()?.token));
 
-  setSession(token: string, username: string): void {
-    const next: StoredSession = { token, username };
+  setSession(token: string, username: string, refreshToken: string): void {
+    const next: StoredSession = { token, refreshToken, username };
     this.session.set(next);
     this.writeSession(next);
+  }
+
+  updateTokens(token: string, refreshToken: string): void {
+    const current = this.session();
+    if (!current) return;
+    this.setSession(token, current.username, refreshToken);
   }
 
   logout(): void {
@@ -36,7 +44,12 @@ export class AuthStateService {
       if (!raw) return null;
       const parsed = JSON.parse(raw) as Partial<StoredSession>;
       if (typeof parsed.token === 'string' && typeof parsed.username === 'string') {
-        return { token: parsed.token, username: parsed.username };
+        return {
+          token: parsed.token,
+          // Sessions saved before refresh tokens existed have none; the first 401 logs them out.
+          refreshToken: typeof parsed.refreshToken === 'string' ? parsed.refreshToken : '',
+          username: parsed.username,
+        };
       }
       return null;
     } catch {

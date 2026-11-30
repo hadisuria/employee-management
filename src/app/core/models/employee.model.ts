@@ -3,6 +3,7 @@ export type EmployeeStatus = 'Active' | 'Inactive' | 'On Leave' | 'Probation';
 export type EmployeeSortField = 'username' | 'name' | 'email' | 'group' | 'basicSalary' | 'status';
 
 export interface Employee {
+  number: number;
   username: string;
   firstName: string;
   lastName: string;
@@ -25,6 +26,7 @@ export interface EmployeeListState {
 }
 
 export interface EmployeeQuery {
+  number?: number;
   name?: string;
   email?: string;
   group?: string;

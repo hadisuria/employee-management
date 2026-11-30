@@ -77,17 +77,18 @@ export const mockApiInterceptor: HttpInterceptorFn = (req, next) => {
 
   const delayMs = inject(MOCK_API_DELAY_MS);
 
-  if (req.method === 'POST' && req.url === '/api/auth/login') {
-    const body = req.body as Partial<LoginRequest> | null;
-    const username = (body?.username ?? '').trim();
-    const password = body?.password ?? '';
+  // ! Mock login http call disabled in replacement of dummy json login http call
+  // if (req.method === 'POST' && req.url === '/api/auth/login') {
+  //   const body = req.body as Partial<LoginRequest> | null;
+  //   const username = (body?.username ?? '').trim();
+  //   const password = body?.password ?? '';
 
-    if (username === 'admin' && password === '123') {
-      return respondOk({ token: 'mock-jwt-token', username }, 200, delayMs);
-    }
+  //   if (username === 'admin' && password === '123') {
+  //     return respondOk({ token: 'mock-jwt-token', username }, 200, delayMs);
+  //   }
 
-    return respondError(401, 'Unauthorized', 'Invalid username or password', delayMs);
-  }
+  //   return respondError(401, 'Unauthorized', 'Invalid username or password', delayMs);
+  // }
 
   if (req.method === 'GET' && req.url === '/api/groups') {
     return respondOk([...DUMMY_GROUPS], 200, Math.min(delayMs, 150));

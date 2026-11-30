@@ -20,7 +20,17 @@ import { MatSortModule, Sort } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, debounceTime, finalize, map, merge, of, Subject, switchMap } from 'rxjs';
+import {
+  catchError,
+  debounceTime,
+  finalize,
+  forkJoin,
+  map,
+  merge,
+  of,
+  Subject,
+  switchMap,
+} from 'rxjs';
 import { EmployeeApiService } from '../../core/api/employee-api.service';
 import { Employee, EmployeeSortField } from '../../core/models/employee.model';
 import { EmployeeListStateService } from '../../core/state/employee-list-state.service';
@@ -33,6 +43,8 @@ import {
 import { SearchableSelectComponent } from '../../shared/components/searchable-select/searchable-select';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge';
 import { RupiahPipe } from '../../shared/pipes/rupiah.pipe';
+import { Product } from '../../core/models/dummyjson.model';
+import { ProductApiService } from '../../core/api/products.service';
 
 type FilterField = 'searchName' | 'searchEmail';
 
@@ -91,6 +103,7 @@ export class EmployeeListComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly employeeApi = inject(EmployeeApiService);
+  private readonly productApi = inject(ProductApiService);
   private readonly notification = inject(NotificationService);
   private readonly dialog = inject(MatDialog);
   readonly listState = inject(EmployeeListStateService);
@@ -102,6 +115,7 @@ export class EmployeeListComponent {
   readonly nameInput = signal(this.listState.state().searchName);
   readonly emailInput = signal(this.listState.state().searchEmail);
   readonly employees = signal<Employee[]>([]);
+  readonly products = signal<Product[]>([]);
   readonly total = signal(0);
   readonly loading = signal(true);
   readonly deleting = signal(false);
@@ -111,6 +125,7 @@ export class EmployeeListComponent {
   });
 
   readonly displayedColumns = [
+    'number',
     'username',
     'name',
     'email',
@@ -144,7 +159,8 @@ export class EmployeeListComponent {
       .pipe(
         switchMap((s) => {
           this.loading.set(true);
-          return this.employeeApi
+
+          const employees$ = this.employeeApi
             .getEmployees({
               name: s.searchName,
               email: s.searchEmail,
@@ -158,16 +174,28 @@ export class EmployeeListComponent {
               catchError(() =>
                 of({ items: [] as Employee[], total: 0, page: 1, pageSize: s.pageSize }),
               ),
-              finalize(() => this.loading.set(false)),
             );
+
+          const products$ = this.productApi.getProducts().pipe(
+            map((res) => res.products),
+            catchError(() => of([] as Product[])),
+          );
+
+          // fork join call employee and products to simulate real http call and refresh token simulation
+          return forkJoin({ employees: employees$, products: products$ }).pipe(
+            finalize(() => this.loading.set(false)),
+          );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((res) => {
-        this.employees.set(res.items);
-        this.total.set(res.total);
-        if (res.page !== this.state().page) {
-          this.listState.setPage(res.page);
+      .subscribe(({ employees, products }) => {
+        this.products.set(products);
+
+        const even = employees.items.filter((e) => e.number % 2 === 0);
+        this.employees.set(even);
+        this.total.set(employees.total);
+        if (employees.page !== this.state().page) {
+          this.listState.setPage(employees.page);
         }
       });
   }

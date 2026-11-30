@@ -158,6 +158,7 @@ export function generateDummyEmployees(count = 100): Employee[] {
 
   for (let i = 0; i < count; i++) {
     const seed = FEATURED_SEEDS[i];
+    const number = i+1;
     const firstName = seed?.firstName ?? FIRST_NAMES[i % FIRST_NAMES.length];
     const lastName =
       seed?.lastName ?? LAST_NAMES[Math.floor(i / FIRST_NAMES.length) % LAST_NAMES.length];
@@ -181,6 +182,7 @@ export function generateDummyEmployees(count = 100): Employee[] {
       Math.random() < 0.72 ? '' : RANDOM_NOTES[Math.floor(Math.random() * RANDOM_NOTES.length)];
 
     employees.push({
+      number,
       username,
       firstName,
       lastName,

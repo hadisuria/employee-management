@@ -21,8 +21,8 @@ Open `http://localhost:4200` in your browser.
 
 ### Demo Login Credentials
 
-- **Username:** `admin`
-- **Password:** `123`
+- **Username:** `emilys`
+- **Password:** `emilyspass`
 
 ## Scripts
 
